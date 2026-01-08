@@ -224,3 +224,169 @@ class CalculatorGUI(QMainWindow):
         
         self.tabs.addTab(graphing_tab, "Graphing")
     
+    def create_history_tab(self):
+        """Create the history tab"""
+        history_tab = QWidget()
+        layout = QVBoxLayout(history_tab)
+        
+        # History table
+        self.history_table = QTableWidget()
+        self.history_table.setColumnCount(4)
+        self.history_table.setHorizontalHeaderLabels(["ID", "Expression", "Result", "Timestamp"])
+        self.history_table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.history_table)
+        
+        # History controls
+        control_layout = QHBoxLayout()
+        
+        self.refresh_history_button = QPushButton("Refresh")
+        self.refresh_history_button.clicked.connect(self.refresh_history)
+        
+        self.clear_history_button = QPushButton("Clear History")
+        self.clear_history_button.clicked.connect(self.clear_history)
+        
+        self.export_csv_button = QPushButton("Export to CSV")
+        self.export_csv_button.clicked.connect(self.export_history_csv)
+        
+        self.export_excel_button = QPushButton("Export to Excel")
+        self.export_excel_button.clicked.connect(self.export_history_excel)
+        
+        control_layout.addWidget(self.refresh_history_button)
+        control_layout.addWidget(self.clear_history_button)
+        control_layout.addWidget(self.export_csv_button)
+        control_layout.addWidget(self.export_excel_button)
+        
+        layout.addLayout(control_layout)
+        
+        self.tabs.addTab(history_tab, "History")
+        self.refresh_history()
+    
+    def create_menu_bar(self):
+        """Create the menu bar"""
+        menubar = self.menuBar()
+        
+        # File menu
+        file_menu = menubar.addMenu("File")
+        
+        export_action = QAction("Export History...", self)
+        export_action.triggered.connect(self.export_history_dialog)
+        file_menu.addAction(export_action)
+        
+        file_menu.addSeparator()
+        
+        exit_action = QAction("Exit", self)
+        exit_action.triggered.connect(self.close)
+        file_menu.addAction(exit_action)
+        
+        # View menu
+        view_menu = menubar.addMenu("View")
+        
+        theme_action = QAction("Toggle Dark/Light Theme", self)
+        theme_action.triggered.connect(self.toggle_theme)
+        view_menu.addAction(theme_action)
+        
+        # Help menu
+        help_menu = menubar.addMenu("Help")
+        
+        about_action = QAction("About", self)
+        about_action.triggered.connect(self.show_about)
+        help_menu.addAction(about_action)
+        
+        docs_action = QAction("User Manual", self)
+        docs_action.triggered.connect(self.show_user_manual)
+        help_menu.addAction(docs_action)
+    
+    def calculate(self):
+        """Perform calculation"""
+        expression = self.display.text()
+        if not expression:
+            return
+        
+        result = self.calculator.evaluate_expression(expression)
+        
+        # Display result
+        self.result_display.setText(f"{expression} = {result}")
+        
+        # Add to history
+        self.history_manager.add_entry(expression, result)
+        
+        # Update status
+        self.status_bar.showMessage(f"Calculated: {expression} = {result}", 3000)
+        
+        # Refresh history table
+        self.refresh_history()
+    
+    def clear_calculator(self):
+        """Clear calculator display"""
+        self.display.clear()
+        self.result_display.clear()
+    
+    def plot_graph(self):
+        """Plot the graph"""
+        expression = self.graph_expression.text()
+        if not expression:
+            QMessageBox.warning(self, "Warning", "Please enter an expression to plot")
+            return
+        
+        x_min = self.x_min_input.value()
+        x_max = self.x_max_input.value()
+        
+        # Add to graph history
+        self.history_manager.add_graph_entry(expression, (x_min, x_max))
+        
+        # Plot the graph
+        self.graph_canvas.plot_expression(expression, x_min, x_max)
+        
+        self.status_bar.showMessage(f"Plotted: {expression} from x={x_min} to {x_max}", 3000)
+        self.refresh_history()
+    
+    def clear_graph(self):
+        """Clear the graph"""
+        self.graph_canvas.clear_plot()
+    
+    def save_graph(self):
+        """Save the current graph to file"""
+        filename, _ = QFileDialog.getSaveFileName(
+            self, "Save Graph", "", "PNG Files (*.png);;PDF Files (*.pdf);;All Files (*)"
+        )
+        if filename:
+            self.graph_canvas.save_plot(filename)
+            self.status_bar.showMessage(f"Graph saved to {filename}", 3000)
+    
+    def refresh_history(self):
+        """Refresh the history table"""
+        self.history_table.setRowCount(0)
+        
+        for entry in self.history_manager.history:
+            row = self.history_table.rowCount()
+            self.history_table.insertRow(row)
+            
+            self.history_table.setItem(row, 0, QTableWidgetItem(str(entry['id'])))
+            self.history_table.setItem(row, 1, QTableWidgetItem(entry['expression']))
+            self.history_table.setItem(row, 2, QTableWidgetItem(str(entry['result'])))
+            self.history_table.setItem(row, 3, QTableWidgetItem(entry['timestamp']))
+    
+    def clear_history(self):
+        """Clear all history"""
+        reply = QMessageBox.question(
+            self, "Clear History", 
+            "Are you sure you want to clear all history?",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        )
+        
+        if reply == QMessageBox.StandardButton.Yes:
+            self.history_manager.clear_history()
+            self.refresh_history()
+            self.status_bar.showMessage("History cleared", 3000)
+    
+    def export_history_csv(self):
+        """Export history to CSV"""
+        filename = self.history_manager.export_to_csv()
+        QMessageBox.information(self, "Export Successful", 
+                              f"History exported to {filename}")
+    
+    def export_history_excel(self):
+        """Export history to Excel"""
+        filename = self.history_manager.export_to_excel()
+        QMessageBox.information(self, "Export Successful", 
+                              f"History exported to {filename}")
