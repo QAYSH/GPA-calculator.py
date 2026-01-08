@@ -390,3 +390,53 @@ class CalculatorGUI(QMainWindow):
         filename = self.history_manager.export_to_excel()
         QMessageBox.information(self, "Export Successful", 
                               f"History exported to {filename}")
+    
+    def export_history_dialog(self):
+        """Show export history dialog"""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Export History")
+        layout = QVBoxLayout(dialog)
+        
+        form = QFormLayout()
+        
+        format_combo = QComboBox()
+        format_combo.addItems(["CSV", "Excel", "JSON", "TXT"])
+        form.addRow("Format:", format_combo)
+        
+        layout.addLayout(form)
+        
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | 
+            QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        
+        if dialog.exec() == QDialog.DialogCode.Accepted:
+            format_choice = format_combo.currentText()
+            # Implementation for different formats would go here
+    
+    def toggle_theme(self):
+        """Toggle between dark and light themes"""
+        # Simplified theme toggle - would need full implementation
+        QMessageBox.information(self, "Theme Toggle", 
+                              "Theme toggle functionality would be implemented here")
+    
+    def show_about(self):
+        """Show about dialog"""
+        about_text = """
+        Scientific Calculator with Graphing & History
+        
+        Version 1.0
+        Developed for Bells University of Technology - ICT323 Project
+        
+        Features:
+        - Scientific calculations with 50+ functions
+        - Function graphing with zoom/pan
+        - Calculation history with search & export
+        - Modern dark theme UI
+        
+        © 2025 Student Team - All rights reserved
+        """
+       
