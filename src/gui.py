@@ -439,4 +439,46 @@ class CalculatorGUI(QMainWindow):
         
         © 2025 Student Team - All rights reserved
         """
-       
+        QMessageBox.about(self, "About", about_text)
+    
+    def show_user_manual(self):
+        """Show user manual"""
+        manual_text = """
+        USER MANUAL - Scientific Calculator
+        
+        1. CALCULATOR TAB:
+           - Enter expressions in the input field
+           - Use buttons or keyboard for input
+           - Press Enter or click Calculate
+        
+        2. GRAPHING TAB:
+           - Enter function of x (e.g., sin(x))
+           - Set x range
+           - Click Plot to visualize
+        
+        3. HISTORY TAB:
+           - View all calculations
+           - Export to CSV/Excel
+           - Clear history
+        
+        Keyboard Shortcuts:
+        - Enter: Calculate
+        - Ctrl+C: Copy result
+        - Ctrl+S: Save graph
+        - Ctrl+Q: Exit
+        """
+        dialog = QDialog(self)
+        dialog.setWindowTitle("User Manual")
+        dialog.setMinimumSize(500, 400)
+        
+        text_edit = QTextEdit()
+        text_edit.setPlainText(manual_text)
+        text_edit.setReadOnly(True)
+        
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(text_edit)
+        
+        dialog.exec()
+
+# Note: Need to add QComboBox import for the export dialog
+from PyQt6.QtWidgets import QComboBox
